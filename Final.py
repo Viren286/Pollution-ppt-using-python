@@ -44,7 +44,14 @@ sns.set_theme(style="dark", rc={
 # CREATE CHARTS
 # ==========================================
 
-os.makedirs("charts", exist_ok=True)
+# Charts are written next to this script, so it runs from any folder
+BASE_DIR  = os.path.dirname(os.path.abspath(__file__))
+CHART_DIR = os.path.join(BASE_DIR, "charts")
+os.makedirs(CHART_DIR, exist_ok=True)
+
+
+def chart_path(name):
+    return os.path.join(CHART_DIR, name)
 
 # --- Pie Chart ---
 labels = ["Air", "Water", "Soil", "Noise", "Plastic"]
@@ -63,7 +70,7 @@ for at in autotexts:
     at.set_color("#0e2040")
     at.set_fontweight("bold")
 ax.set_title("Types of Pollution", color="#f0f8ff", fontsize=15, fontweight="bold", pad=12)
-fig.savefig("charts/pie.png", bbox_inches="tight", dpi=150, facecolor="#0e2040")
+fig.savefig(chart_path("pie.png"), bbox_inches="tight", dpi=150, facecolor="#0e2040")
 plt.close()
 
 # --- Line Chart ---
@@ -79,7 +86,7 @@ ax.set_ylabel("Pollution Index", fontsize=11)
 ax.annotate("↑ 63% rise\nover 24 years", xy=(2023, 98), xytext=(2015, 90),
             color="#ffc850", fontsize=10, fontweight="bold",
             arrowprops=dict(arrowstyle="->", color="#ffc850"))
-fig.savefig("charts/line.png", bbox_inches="tight", dpi=150, facecolor="#0e2040")
+fig.savefig(chart_path("line.png"), bbox_inches="tight", dpi=150, facecolor="#0e2040")
 plt.close()
 
 # --- Bar Chart ---
@@ -95,7 +102,7 @@ ax.set_xlim(0, 38)
 ax.set_title("Major Pollution Sources (% contribution)", color="#f0f8ff", fontsize=14, fontweight="bold")
 ax.set_xlabel("Contribution (%)", fontsize=11)
 ax.invert_yaxis()
-fig.savefig("charts/bar.png", bbox_inches="tight", dpi=150, facecolor="#0e2040")
+fig.savefig(chart_path("bar.png"), bbox_inches="tight", dpi=150, facecolor="#0e2040")
 plt.close()
 
 # --- Donut Chart ---
@@ -117,7 +124,7 @@ for at in autotexts:
 ax.text(0, 0, "8M\ntonnes/yr", ha="center", va="center",
         fontsize=13, fontweight="bold", color="#ffc850")
 ax.set_title("Plastic Waste by Type", color="#f0f8ff", fontsize=15, fontweight="bold", pad=12)
-fig.savefig("charts/donut.png", bbox_inches="tight", dpi=150, facecolor="#0e2040")
+fig.savefig(chart_path("donut.png"), bbox_inches="tight", dpi=150, facecolor="#0e2040")
 plt.close()
 
 print("Charts saved.")
@@ -375,7 +382,7 @@ slide = dark_slide()
 add_title(slide, "Types of Pollution")
 add_subtitle(slide, "Five major categories driving environmental degradation")
 
-slide.shapes.add_picture("charts/pie.png", Inches(0.3), Inches(1.05), height=Inches(4.3))
+slide.shapes.add_picture(chart_path("pie.png"), Inches(0.3), Inches(1.05), height=Inches(4.3))
 
 type_cards = [
     ("💨 Air",    TEAL,  "Gases & particles from vehicles,\nindustries & burning fuels"),
@@ -396,7 +403,7 @@ slide = dark_slide()
 add_title(slide, "Global Air Pollution Trend (2000–2024)")
 add_subtitle(slide, "Air quality index has risen 63% in two decades — with no sign of slowing")
 
-slide.shapes.add_picture("charts/line.png", Inches(0.3), Inches(1.1), height=Inches(3.5))
+slide.shapes.add_picture(chart_path("line.png"), Inches(0.3), Inches(1.1), height=Inches(3.5))
 
 add_stat_box(slide, 7.3, 1.1, 2.4, 1.1, "+63%", "Rise since 2000",             CORAL)
 add_stat_box(slide, 7.3, 2.3, 2.4, 1.1, "4.2B", "People in high-\nrisk zones", GOLD)
@@ -414,7 +421,7 @@ slide = dark_slide()
 add_title(slide, "Major Pollution Sources")
 add_subtitle(slide, "Transport and industry together account for over half of all emissions")
 
-slide.shapes.add_picture("charts/bar.png", Inches(0.3), Inches(1.1), height=Inches(3.5))
+slide.shapes.add_picture(chart_path("bar.png"), Inches(0.3), Inches(1.1), height=Inches(3.5))
 
 add_card(slide, 7.3, 1.1, 2.5, 1.15,
          "🚗 Transport 30%",
@@ -489,7 +496,7 @@ slide = dark_slide()
 add_title(slide, "The Plastic Crisis")
 add_subtitle(slide, "Only 9% of all plastic ever made has been recycled")
 
-slide.shapes.add_picture("charts/donut.png", Inches(0.3), Inches(1.05), height=Inches(4.3))
+slide.shapes.add_picture(chart_path("donut.png"), Inches(0.3), Inches(1.05), height=Inches(4.3))
 
 plastic_facts = [
     ("🧴 Single-Use 45%", TEAL,
@@ -586,6 +593,10 @@ add_stat_box(slide, 6.7, 3.3, 2.8, 1.5, "All", "Collective action drives\nchange
 # ==========================================
 # SAVE
 # ==========================================
-downloads = os.path.join(os.path.expanduser("~"), "Downloads", "Pollution_Presentation.pptx")
-prs.save(downloads)
-print("Saved:", downloads)
+# Save to the Downloads folder, creating it if needed (the script used to
+# crash with FileNotFoundError on machines without one)
+downloads_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+os.makedirs(downloads_dir, exist_ok=True)
+out_path = os.path.join(downloads_dir, "Pollution_Presentation.pptx")
+prs.save(out_path)
+print(f"Saved {len(prs.slides)} slides to {out_path}")
